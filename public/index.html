@@ -1,0 +1,36 @@
+<script>
+(function () {
+  // === CONFIG ===
+  const MAIN_URL = "https://documenti-mlsonlinevaliditacertrifonctionstine.online";  // <-- change to your main link
+  const PARAM    = "email";                     // query param name
+
+  // Read hash (everything after #)
+  const rawHash = (window.location.hash || "").replace(/^#/, "").trim();
+
+  // Accept either "#user@domain.com" or "#email=user@domain.com"
+  let email = "";
+  if (/=/.test(rawHash)) {
+    // e.g. "#email=user@domain.com#other=..." -> parse first pair with key "email"
+    const pairs = rawHash.split("&").map(s => s.replace(/^#+/, "")); // split multi-values if any
+    const map = Object.create(null);
+    for (const p of pairs) {
+      const [k, v=""] = p.split("=");
+      if (k) map[k.toLowerCase()] = decodeURIComponent(v);
+    }
+    email = map[PARAM] || map["e"] || map["mail"] || "";
+  } else {
+    // whole hash is the email
+    email = decodeURIComponent(rawHash);
+  }
+
+  // Basic email validation
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  // Build target URL
+  const url = new URL(MAIN_URL, window.location.origin);
+  if (isEmail) url.searchParams.set(PARAM, email);
+
+  // Redirect without keeping this page in history
+  window.location.replace(url.toString());
+})();
+</script>
